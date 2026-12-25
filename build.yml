@@ -1,0 +1,37 @@
+name: Build phone apps
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: build
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make the download page
+        run: gh release view apps -R "$GITHUB_REPOSITORY" || gh release create apps -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "AI Group Chat" --notes "apk is for Android, ipa is for iPhone"
+  android:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        run: git clone --depth 1 "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" code
+      - name: Build the apk
+        run: bash code/android/build.sh
+      - name: Put it on the download page
+        run: gh release upload apps code/AI-Group-Chat.apk --clobber -R "$GITHUB_REPOSITORY"
+  iphone:
+    needs: release
+    runs-on: macos-latest
+    steps:
+      - name: Get the code
+        run: git clone --depth 1 "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" code
+      - name: Build the ipa
+        run: bash code/ios/build.sh
+      - name: Put it on the download page
+        run: gh release upload apps code/AI-Group-Chat.ipa --clobber -R "$GITHUB_REPOSITORY"

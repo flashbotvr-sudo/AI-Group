@@ -1,0 +1,16 @@
+ANDROID
+Put AI-Group-Chat.apk on the phone, open it, and allow installs from that app.
+
+IPHONE (no Mac needed, GitHub builds it)
+1. Make a free account on github.com, then make a new PUBLIC repository. No keys or chats are in this code.
+2. Click "uploading an existing file" and drag in everything from this folder, including the .github folder. Click Commit changes.
+3. Open the Actions tab and wait for the green check, about 5 minutes.
+   No build there? Click Add file, Create new file, name it .github/workflows/build.yml, paste the text of that file, and commit.
+4. Go back to the Code tab, open Releases on the right, and download AI-Group-Chat.ipa. A fresh apk is there too.
+5. Install Sideloadly on the PC, plug in the iPhone, drop the ipa in, and sign in with your Apple ID.
+6. On the iPhone: Settings, General, VPN and Device Management, trust your Apple ID. Then Settings, Privacy and Security, Developer Mode, turn it on.
+A free Apple ID makes the app stop after 7 days. Run Sideloadly again to renew it. Do not delete the app first, or your chats go too.
+
+USE THE CLAUDE PLAN ON THE PHONE
+1. On the PC open AI Group Chat, Settings, Connect a phone. Allow it in the Windows firewall for private networks.
+2. On the phone open Settings, Claude, and type the PC address and the code. Same Wi-Fi on both, and the PC app has to stay open.
