@@ -1,0 +1,29 @@
+name: Build iPhone app
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  iphone:
+    runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Get the code
+        run: git clone --depth 1 "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" code
+      - name: Build the ipa
+        run: |
+          cd code
+          APP=out/Payload/AIGroupChat.app
+          mkdir -p "$APP"
+          xcrun --sdk iphoneos swiftc -swift-version 5 -O -parse-as-library -module-name AIGroupChat -target arm64-apple-ios16.4 -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" -framework UIKit -framework WebKit App.swift -o "$APP/AIGroupChat"
+          cp page.html icon*.png "$APP/"
+          plutil -convert binary1 -o "$APP/Info.plist" Info.plist
+          printf 'APPL????' > "$APP/PkgInfo"
+          (cd out && zip -qry ../AI-Group-Chat.ipa Payload)
+      - name: Put it in Releases
+        run: |
+          gh release view apps -R "$GITHUB_REPOSITORY" || gh release create apps -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "AI Group Chat" --notes "ipa for iPhone"
+          gh release upload apps code/AI-Group-Chat.ipa --clobber -R "$GITHUB_REPOSITORY"
